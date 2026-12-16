@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-16
+
+- Same picture on every Python version: island averages now use exact float sums (Python 3.12 changed `sum()`), which moved one archipelago prop.
+- CI runs in official Python images, so Python 3.9 stays tested.
+
 ## 1.0.0 — 2026-12-16
 
 First release.

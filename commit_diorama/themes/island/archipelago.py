@@ -106,7 +106,7 @@ def month_flag(isl, text, m):
     """A pennant on a slim pole planted at the islet's back corner, gently waving."""
     c = max((c for c in isl if c["j"] == 0), key=lambda c: c["i"])
     x, y = P(c["i"] + .5, .4, c["z"])
-    col = interp(LABEL_TINT, sum(c["t"] for c in isl) / len(isl), cyclic=True)
+    col = interp(LABEL_TINT, math.fsum(c["t"] for c in isl) / len(isl), cyclic=True)
     top, w, h = y - 27, 25, 10.5
     flat = f"M{x:.1f} {top:.1f}C{x + 7:.1f} {top - 1.4:.1f} {x + 14:.1f} {top + 1.4:.1f} {x + w:.1f} {top:.1f}L{x + w - 3:.1f} {top + h / 2:.1f}L{x + w:.1f} {top + h:.1f}C{x + 14:.1f} {top + h + 1.4:.1f} {x + 7:.1f} {top + h - 1.4:.1f} {x:.1f} {top + h:.1f}Z"
     wave = f"M{x:.1f} {top:.1f}C{x + 7:.1f} {top + 1.4:.1f} {x + 14:.1f} {top - 1.4:.1f} {x + w:.1f} {top + .6:.1f}L{x + w - 3:.1f} {top + h / 2 + .4:.1f}L{x + w:.1f} {top + h + .6:.1f}C{x + 14:.1f} {top + h - 1.4:.1f} {x + 7:.1f} {top + h + 1.4:.1f} {x:.1f} {top + h:.1f}Z"
@@ -134,7 +134,7 @@ def render(weeks, info, hemisphere="north", seed=14, gap=1.55, scale=0.78):
     for m, isl in enumerate(islets):
         month = keys[m][1]
         weather = season_month(month)
-        ci = sum(c["i"] for c in isl) / len(isl)
+        ci = math.fsum(c["i"] for c in isl) / len(isl)
         reach = max(abs(c["i"] - ci) for c in isl) + 1
         thick = rng.uniform(.75, 1.3)
         for c in isl:  # the deeper the rock under the islet's middle, the more it reads as a floating chunk
@@ -157,7 +157,7 @@ def render(weeks, info, hemisphere="north", seed=14, gap=1.55, scale=0.78):
                 land.append(prop(weather, c))
             elif p:
                 land.append(PAINT[p[0]](*P(c["i"] + .5, c["j"] + .5, c["z"]), p[1] * scale, c))
-        winter = snow_p(sum(c["t"] for c in isl) / len(isl)) > .5
+        winter = snow_p(math.fsum(c["t"] for c in isl) / len(isl)) > .5
         body = (rock + dangles(isl, rng, winter) + "".join(land) + (trickle(fall) if fall else "") +
                 particles(isl, rng, density=.3) + month_flag(isl, MONTHS[month - 1], m))
         lift, begin = motion[m]

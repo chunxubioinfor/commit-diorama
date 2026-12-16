@@ -1,4 +1,5 @@
 """Shared drawing helpers: colours, the card frame, clouds and the stats overlay."""
+import math
 import re
 from xml.sax.saxutils import escape
 
@@ -171,7 +172,7 @@ def _merge_key(rest, subs):
 
 def _clockwise(pts):
     """Same winding for every joined polygon, so overlaps fill instead of cancelling into holes."""
-    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    area = math.fsum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
     return pts if area >= 0 else pts[::-1]
 
 
