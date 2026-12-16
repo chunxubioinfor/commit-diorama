@@ -1,0 +1,38 @@
+name: commit-diorama
+description: Turn your GitHub contribution calendar into animated isometric city and island dioramas.
+author: Chunxu Han
+branding:
+  icon: box
+  color: green
+
+inputs:
+  username:
+    description: GitHub user whose contribution calendar is drawn.
+    default: ${{ github.repository_owner }}
+  themes:
+    description: Comma-separated theme ids (e.g. "floating-island,metropolis"), or "all".
+    default: all
+  hemisphere:
+    description: "north or south: flips the island seasons so December is summer in the south."
+    default: north
+  output-dir:
+    description: Directory the SVGs are written to, one <theme>.svg per theme.
+    default: commit-diorama
+  token:
+    description: Token used to read the calendar from the GitHub API.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Render dioramas
+      shell: bash
+      # inputs go through env, never straight into the script, to avoid shell injection
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        PYTHONPATH: ${{ github.action_path }}
+        CD_USER: ${{ inputs.username }}
+        CD_THEMES: ${{ inputs.themes }}
+        CD_HEMISPHERE: ${{ inputs.hemisphere }}
+        CD_OUT: ${{ inputs.output-dir }}
+      run: python3 -m commit_diorama "$CD_USER" --themes "$CD_THEMES" --hemisphere "$CD_HEMISPHERE" --out "$CD_OUT"

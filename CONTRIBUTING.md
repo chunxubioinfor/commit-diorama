@@ -1,0 +1,45 @@
+# Contributing
+
+Thanks for helping build more little worlds! Bug reports, theme ideas and pull requests are all welcome.
+
+## Set up
+
+```sh
+git clone https://github.com/chunxubioinfor/commit-diorama
+cd commit-diorama
+python3 -m unittest                      # no network, no dependencies
+python3 -m commit_diorama YOUR_USER --data tests/fixtures/demo.json --out dist   # offline render
+```
+
+To render your own calendar you need a token: `GITHUB_TOKEN=$(gh auth token) python3 -m commit_diorama YOUR_USER`.
+Add `--save-data me.json` once, then iterate offline with `--data me.json`.
+
+## Snapshot tests
+
+`tests/snapshots.json` holds a hash of every theme rendered from `tests/fixtures/demo.json`.
+If you change how a theme looks on purpose, refresh them with `python3 -m tests.update_snapshots`
+and say in your pull request which themes changed and why. An unexpected snapshot failure means
+your change touched a theme you didn't mean to.
+
+## Adding a theme
+
+1. Create a module in `commit_diorama/themes/city/` or `commit_diorama/themes/island/`
+   (or a new family folder) with a `render(weeks, info, hemisphere="north")` function that returns an SVG string.
+   Reuse the helpers in the family's `common.py` and in `commit_diorama/engine.py`.
+2. Register it in `commit_diorama/themes/__init__.py` with a short, lowercase, hyphenated id.
+3. Add it to the snapshot file and the README gallery (`docs/gallery/<id>.svg` + `.png`).
+
+### House rules for themes
+
+- **Honest data**: one lot per calendar day, in calendar order; busier days must read as "more".
+- **Standard library only**, and SMIL animation (`<animate>`, `<animateTransform>`, `<animateMotion>`), not CSS animation.
+  Write `keySplines` numbers with a leading zero (`0.2`, not `.2`) — some browsers reject the short form.
+- **Visible without animation**: the base attributes must show the finished scene; animations only play into it.
+- **Deterministic**: seed every random choice, so the same data always gives the same file.
+- **Budgets**: under 900 KB and about 1,500 animated elements per file.
+- **Leave the stats corner clear**: nothing may fly or drift over the numbers in the top right.
+- **No trademarks** in theme names, code or SVG text. "Inspired by city-builder games" is fine; game titles are not.
+
+## Pull requests
+
+Keep them focused, include a screenshot or the rendered SVG, and make sure `python3 -m unittest` passes.

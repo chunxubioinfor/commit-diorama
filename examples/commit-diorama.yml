@@ -1,0 +1,26 @@
+# Copy to .github/workflows/commit-diorama.yml in your profile repository (<username>/<username>).
+name: commit-diorama
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # once a day; pick a quiet hour in UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: chunxubioinfor/commit-diorama@v1
+        with:
+          themes: all            # or e.g. floating-island,metropolis
+          hemisphere: north      # south flips the island seasons
+
+      # publish the SVGs to their own branch so your main branch stays clean
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: commit-diorama
+          publish_branch: diorama
