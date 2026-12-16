@@ -7,13 +7,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # official Python images: newer runners no longer ship 3.9, which macOS still uses as its system Python
+    container: python:${{ matrix.python }}-slim
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
       - name: Unit tests
         run: python -m unittest -v
