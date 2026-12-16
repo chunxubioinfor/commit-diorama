@@ -1,0 +1,21 @@
+name: Action smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          themes: farm,tokyo
+          output-dir: out
+      - name: SVGs were written
+        run: |
+          for t in farm tokyo; do
+            test -s "out/$t.svg" && head -c 120 "out/$t.svg" | grep -q "<svg" && echo "ok $t"
+          done
