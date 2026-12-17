@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2026-12-17
+
+- `engine.card()` and `engine.clouds()` take an optional width (and height), so the frame and clouds can be reused for cards of any size. Output for the ten themes is unchanged.
+
 ## 1.0.2 — 2026-12-17
 
 - "Most used" no longer lists Jupyter Notebook: GitHub reports notebooks as a language, but they're a file format.

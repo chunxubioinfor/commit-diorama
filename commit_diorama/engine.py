@@ -43,12 +43,12 @@ def height(c, cmax, low, span):
     return low + (span * (c / cmax) ** 0.55 if c else 0)
 
 
-def clouds(rng, n, ys, scale=1.0):
+def clouds(rng, n, ys, scale=1.0, w=W):
     out = []
     for _ in range(n):
         s, y, dur = rng.uniform(.8, 1.25) * scale, rng.uniform(*ys), rng.uniform(70, 110)
         out.append(
-            f'<g opacity=".95"><animateTransform attributeName="transform" type="translate" values="-80 {y:.0f};{W + 80} {y:.0f}" '
+            f'<g opacity=".95"><animateTransform attributeName="transform" type="translate" values="-80 {y:.0f};{w + 80} {y:.0f}" '
             f'dur="{dur:.0f}s" begin="-{rng.uniform(0, dur):.0f}s" repeatCount="indefinite"/>'
             f'<ellipse cx="0" cy="0" rx="{24 * s:.1f}" ry="{7 * s:.1f}" fill="#fff"/>'
             f'<circle cx="{-9 * s:.1f}" cy="{-5 * s:.1f}" r="{8 * s:.1f}" fill="#fff"/>'
@@ -323,10 +323,10 @@ def compact(svg):
     return svg[:head] + (f"<defs>{defs}</defs>" if defs else "") + svg[head:]
 
 
-def card(body, bg, defs=""):
-    return compact(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}">'
+def card(body, bg, defs="", w=W, h=H):
+    return compact(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{FONT}">'
             f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg[0]}"/>'
             f'<stop offset="1" stop-color="{bg[1]}"/></linearGradient>'
-            f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="18"/></clipPath>{defs}</defs>'
-            f'<g clip-path="url(#clip)"><rect width="{W}" height="{H}" fill="url(#bg)"/>{body}</g>'
-            f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#d0d7de" stroke-opacity=".7"/></svg>')
+            f'<clipPath id="clip"><rect width="{w}" height="{h}" rx="18"/></clipPath>{defs}</defs>'
+            f'<g clip-path="url(#clip)"><rect width="{w}" height="{h}" fill="url(#bg)"/>{body}</g>'
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="#d0d7de" stroke-opacity=".7"/></svg>')
