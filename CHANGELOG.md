@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-17
+
+- "Most used" no longer lists Jupyter Notebook: GitHub reports notebooks as a language, but they're a file format.
+
 ## 1.0.1 — 2026-12-16
 
 - Same picture on every Python version: island averages now use exact float sums (Python 3.12 changed `sum()`), which moved one archipelago prop.

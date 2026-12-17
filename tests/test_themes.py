@@ -64,3 +64,12 @@ class Hemisphere(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Languages(unittest.TestCase):
+    def test_notebooks_are_not_listed_as_a_language(self):
+        weeks, info = demo()
+        info = dict(info, langs=["Jupyter Notebook", "Python", "R"])
+        svg = THEMES["metropolis"](weeks, info)
+        self.assertNotIn("Jupyter", svg)
+        self.assertIn(">Python<", svg)

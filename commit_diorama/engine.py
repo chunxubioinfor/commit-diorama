@@ -3,6 +3,8 @@ import math
 import re
 from xml.sax.saxutils import escape
 
+from .data import NOT_LANGUAGES
+
 
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 W, H = 900, 480
@@ -65,10 +67,11 @@ def overlay(info, accent):
              f'<tspan font-size="17" font-weight="600" fill="{INK}">{info["best"]}</tspan></text>')
     chips, cx = [], 36
     for lang in info["langs"]:
-        label = "Jupyter" if lang == "Jupyter Notebook" else lang
+        if lang in NOT_LANGUAGES:  # data files saved before notebooks were filtered out
+            continue
         chips.append(f'<circle cx="{cx + 5}" cy="{H - 34}" r="5" fill="{LANG_COLORS.get(lang, FAINT)}"/>'
-                     f'<text x="{cx + 15}" y="{H - 29.5}" font-size="13" fill="{SUB}">{escape(label)}</text>')
-        cx += 30 + 7.4 * len(label)
+                     f'<text x="{cx + 15}" y="{H - 29.5}" font-size="13" fill="{SUB}">{escape(lang)}</text>')
+        cx += 30 + 7.4 * len(lang)
     langs = (f'<text x="36" y="{H - 58}" font-size="11" letter-spacing="1.5" fill="{FAINT}">MOST USED</text>' + "".join(chips)
              if chips else "")
     return stats + langs

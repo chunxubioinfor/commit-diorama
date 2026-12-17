@@ -39,13 +39,16 @@ def fetch_weeks(user, token):
     return [[(d["weekday"], d["contributionCount"], d["date"]) for d in w["contributionDays"]] for w in cal["weeks"]]
 
 
+NOT_LANGUAGES = {"Jupyter Notebook"}  # GitHub reports notebooks as a language; they're a file format
+
+
 def fetch_languages(user, token):
     """Primary languages of the user's own public repos, most common first."""
     counts, page = {}, 1
     while True:
         repos = api(f"/users/{user}/repos?per_page=100&type=owner&page={page}", token)
         for r in repos:
-            if not r["fork"] and r["language"]:
+            if not r["fork"] and r["language"] and r["language"] not in NOT_LANGUAGES:
                 counts[r["language"]] = counts.get(r["language"], 0) + 1
         if len(repos) < 100:
             break
