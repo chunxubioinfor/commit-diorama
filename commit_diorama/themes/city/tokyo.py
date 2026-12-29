@@ -1,7 +1,7 @@
 """Tokyo: narrow lanes, wooden houses, shops and sign towers; a pagoda on the busiest day, falling petals."""
 import random
 
-from ...engine import card, clouds, faces, overlay, shade
+from ...engine import card, clouds, faces, overlay, shade, tag
 from .common import (
     AW, board_clip, box, extent, fq, glaze, GREENS, ground, hip_roof, line, lots, M, multi, paint,
     park, poly, Q, rise, road_traffic, rows_init, rq, scale, SIGNS, tile, top_quad, windows)
@@ -128,7 +128,7 @@ def render(weeks, info, hemisphere="north", seed=55):
         delay = .25 + i * .03 + d * .02
         if (i, d) == best[:2] and c:
             grd.append(tile(x, y, "#e7e0d0"))
-            rows[d].append((x, rise(pagoda(x, y) + torii(x, y), x + .5, y + .5, delay, 1.2)))
+            rows[d].append((x, rise(tag(pagoda(x, y) + torii(x, y), "landmark", name="pagoda"), x + .5, y + .5, delay, 1.2)))
             continue
         if lv == 0:
             grd.append(tile(x, y, rng.choice(("#cfe2b4", "#c6dcab", "#e9e2d2"))))
@@ -155,5 +155,5 @@ def render(weeks, info, hemisphere="north", seed=55):
                    f'<animateMotion path="M0 0C-20 40 10 80 -30 120S-60 200 -90 260" dur="{dur:.1f}s" begin="-{rng.uniform(0, dur):.1f}s" '
                    'rotate="auto" repeatCount="indefinite"/></ellipse>')
     body = (clouds(rng, 3, (30, 140)) + paint("".join(grd) + f'<g clip-path="url(#board)">{side}</g>', rows, between) +
-            f'<g opacity=".85">{petals}</g>' + overlay(info, "#d6456b"))
+            tag(f'<g opacity=".85">{petals}</g>', "petals") + overlay(info, "#d6456b"))
     return card(body, ("#fde8ef", "#fdf9f4"), board_clip(n))

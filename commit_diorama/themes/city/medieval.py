@@ -1,7 +1,7 @@
 """Medieval: half-timbered market town with churches and a castle; quiet days are patchwork fields."""
 import random
 
-from ...engine import card, clouds, faces, overlay, shade
+from ...engine import card, clouds, faces, overlay, shade, tag
 from .common import (
     AW, board_clip, box, D, extent, face_pts, gable_roof, ground, hip_roof, landmarks, line,
     loop_birds, lots, M, multi, paint, pointed, poly, Q, rise, round_arch, rows_init, scale, segs,
@@ -284,12 +284,12 @@ def render(weeks, info, hemisphere="north", seed=33):
             kind, along = field_of(i, d)
             body = field(x, y, "pasture" if (i, d) in mills else kind, along, rng)
             if (i, d) in mills:
-                body += windmill(x, y)
+                body += tag(windmill(x, y), "windmill", x=Q(x + .5, y + .5)[0], y=Q(x + .5, y + .5)[1])
             rows[d].append((x, body))
             continue
         grd.append(tile(x, y, "#cdb98f", .3))
         if (i, d) == best:
-            b = castle(x, y, rng)
+            b = tag(castle(x, y, rng), "landmark", name="castle")
         elif (i, d) in chapels:
             b = church(x, y, rng)
         elif lv >= 3 and rng.random() < (.3 if lv == 3 else .4):

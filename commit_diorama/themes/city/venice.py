@@ -2,7 +2,7 @@
 import math
 import random
 
-from ...engine import card, clouds, faces, fit, overlay, shade
+from ...engine import card, clouds, faces, fit, overlay, shade, tag
 from .common import (
     AW, board_clip, box, D, extent, face_pts, hip_roof, landmarks, line, loop_birds, lots, M, multi,
     paint, pointed, poly, Q, rise, round_arch, rows_init, scale, segs, slim, streets, traffic, wx,
@@ -282,9 +282,9 @@ def render(weeks, info, hemisphere="north", seed=22, detail=0):
     for i, d, c, x, y in day_lots:
         delay = .3 + i * .03 + d * .015
         if (i, d) == best:
-            body = rise(campanile(x, y), x + .5, y + .5, delay, 1.2)
+            body = rise(tag(campanile(x, y), "landmark", name="campanile"), x + .5, y + .5, delay, 1.2)
         elif (i, d) == second:
-            body = rise(basilica(x, y), x + .5, y + .5, delay, 1.1)
+            body = rise(tag(basilica(x, y), "landmark", name="basilica"), x + .5, y + .5, delay, 1.1)
         elif c:
             x0, x1 = x + rng.uniform(.06, .16), x + 1 - rng.uniform(.06, .16)
             y0, y1 = y + rng.uniform(.14, .24), y + 1 - rng.uniform(.1, .18)

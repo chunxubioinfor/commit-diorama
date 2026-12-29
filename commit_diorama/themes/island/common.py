@@ -5,7 +5,7 @@ import os
 import random
 import sys
 
-from ...engine import faces, H, height, mix, OX, OY, ramp, shade, U, V
+from ...engine import faces, H, height, mix, OX, OY, ramp, shade, tag, U, V
 from ...data import leveler
 
 
@@ -176,11 +176,12 @@ def world(cells, kit):
     """Terrain and plants, painted back to front."""
     parts = []
     for cell in sorted(cells, key=depth):
-        parts.append(kit["tile"](cell))
+        art = kit["tile"](cell)
         p = plant(cell)
         if p and p[0] in kit:
             x, y = P(cell["i"] + .5 + (cell["h"] - .5) * .22, cell["j"] + .5 + (cell["h2"] - .5) * .22, cell["z"])
-            parts.append(kit[p[0]](x, y, p[1] * VIEW["s"], cell))
+            art += tag(kit[p[0]](x, y, p[1] * VIEW["s"], cell), "plant", type=p[0], x=x, y=y)
+        parts.append(tag(art, "cell", i=cell["i"], j=cell["j"]))
     return "".join(parts)
 
 
@@ -388,7 +389,7 @@ def waterfall(cell, slab_z=-30, stripes=True):
         x, y = xa + (xb - xa) * f, ya + (yb - ya) * f
         out.append(f'<circle cx="{x:.1f}" cy="{y + 3:.1f}" r="2" fill="#fff" opacity=".6">'
                    f'<animate attributeName="r" values="1.5;3.5;1.5" dur="{1.1 + f:.1f}s" repeatCount="indefinite"/></circle>')
-    return "".join(out)
+    return tag("".join(out), "waterfall")
 
 
 def bob(content, amp=6, dur=6, begin=0.0):
@@ -454,10 +455,10 @@ def particles(cells, rng, style="paint", density=1.0):
             c = rng.choice(pool)
             x, y = P(c["i"] + rng.random(), c["j"] + rng.random(), c["z"])
             if kind == "butterfly":
-                out.append(butterfly(x, y, rng, shape["wing"]))
+                out.append(tag(butterfly(x, y, rng, shape["wing"]), "particle", type=kind))
             else:
-                out.append(falling(x, y, rng, shape[kind](rng), spin=kind != "snow",
-                                   sway=4 if kind == "snow" else 8, dur=(7, 11) if kind == "snow" else (6, 9)))
+                out.append(tag(falling(x, y, rng, shape[kind](rng), spin=kind != "snow",
+                                       sway=4 if kind == "snow" else 8, dur=(7, 11) if kind == "snow" else (6, 9)), "particle", type=kind))
     return "".join(out)
 
 

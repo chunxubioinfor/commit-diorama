@@ -1,5 +1,6 @@
 """Shared drawing helpers: colours, the card frame, clouds and the stats overlay."""
 import math
+import os
 import re
 from xml.sax.saxutils import escape
 
@@ -14,6 +15,25 @@ INK, SUB, FAINT = "#24292f", "#57606a", "#8c959f"
 LANG_COLORS = {"Python": "#3572A5", "R": "#198CE7", "Jupyter Notebook": "#DA5B0B", "TeX": "#3D6117",
                "HTML": "#e34c26", "JavaScript": "#f1e05a", "TypeScript": "#3178c6", "Nextflow": "#3ac486",
                "Shell": "#89e051", "CSS": "#663399", "Perl": "#0298c3"}
+
+
+# ---------- annotation (video tooling only; off by default) ----------
+
+_plain = False  # set while fit() measures, so the detail level is always chosen on the normal output
+
+
+def annotating():
+    """COMMIT_DIORAMA_ANNOTATE=1 wraps meaningful artwork in <g data-kind="..."> groups (with ground anchors) and
+    skips compaction so those groups survive. Used by the promo-video tooling; normal output is unchanged."""
+    return not _plain and os.environ.get("COMMIT_DIORAMA_ANNOTATE") == "1"
+
+
+def tag(content, kind, **data):
+    """content as-is, or wrapped in a data-kind group with data-* attributes when annotating."""
+    if not annotating():
+        return content
+    attrs = "".join(f' data-{k}="{v:.1f}"' if isinstance(v, float) else f' data-{k}="{v}"' for k, v in data.items())
+    return f'<g data-kind="{kind}"{attrs}>{content}</g>'
 
 
 # ---------- drawing ----------
@@ -53,6 +73,7 @@ def clouds(rng, n, ys, scale=1.0, w=W):
             f'<ellipse cx="0" cy="0" rx="{24 * s:.1f}" ry="{7 * s:.1f}" fill="#fff"/>'
             f'<circle cx="{-9 * s:.1f}" cy="{-5 * s:.1f}" r="{8 * s:.1f}" fill="#fff"/>'
             f'<circle cx="{6 * s:.1f}" cy="{-8 * s:.1f}" r="{11 * s:.1f}" fill="#fff"/></g>')
+        out[-1] = tag(out[-1], "cloud", y=float(y), dur=float(dur))
     return "".join(out)
 
 
@@ -85,11 +106,16 @@ BUDGET_BYTES, BUDGET_ANIMATIONS = 900_000, 1500
 def fit(render):
     """Full detail whenever the file fits the budget; a lighter `detail` level only for very busy calendars."""
     def fitted(weeks, info, hemisphere="north", **kw):
-        for detail in range(3):
-            svg = render(weeks, info, hemisphere, detail=detail, **kw)
-            if len(svg) < BUDGET_BYTES and svg.count("<animate") <= BUDGET_ANIMATIONS:
-                break
-        return svg
+        global _plain
+        wanted, _plain = annotating(), True
+        try:
+            for detail in range(3):
+                svg = render(weeks, info, hemisphere, detail=detail, **kw)
+                if len(svg) < BUDGET_BYTES and svg.count("<animate") <= BUDGET_ANIMATIONS:
+                    break
+        finally:
+            _plain = False
+        return render(weeks, info, hemisphere, detail=detail, **kw) if wanted else svg
     fitted.__doc__ = render.__doc__
     return fitted
 
@@ -317,6 +343,8 @@ def _classes(svg):
 
 def compact(svg):
     """Shrink the SVG without changing what it shows."""
+    if annotating():  # merging paths across groups would dissolve the annotated groups
+        return svg
     svg, defs = _reuse(svg)
     svg = _classes(svg)  # before the definitions go in, so reused shapes keep their own attributes
     head = svg.index(">") + 1

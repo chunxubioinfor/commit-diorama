@@ -3,7 +3,7 @@ import math
 import random
 import re
 
-from ...engine import faces, shade
+from ...engine import faces, shade, tag
 from ...data import leveler
 
 
@@ -113,11 +113,11 @@ def rise(content, x, y, delay, dur=0.8):
     """Grow content out of the ground at world point (x, y) with a small overshoot, once."""
     bx, by = Q(x, y)
     t = delay + dur
-    return (f'<g transform="translate({bx:.1f} {by:.1f})"><g>'
+    return tag(f'<g transform="translate({bx:.1f} {by:.1f})"><g>'
             f'<animateTransform attributeName="transform" type="scale" values="1 0.02;1 0.02;1 1.06;1 1" '
             f'keyTimes="0;{delay / t:.3f};{(delay + dur * .7) / t:.3f};1" calcMode="spline" '
             f'keySplines="0 0 1 1;0.3 0.7 0.4 1;0.4 0 0.6 1" dur="{t:.2f}s" fill="freeze"/>'
-            f'<g transform="translate({-bx:.1f} {-by:.1f})">{content}</g></g></g>')
+            f'<g transform="translate({-bx:.1f} {-by:.1f})">{content}</g></g></g>', "building", x=bx, y=by, delay=float(delay))
 
 
 def fall(content, delay):
@@ -139,8 +139,8 @@ def traffic(a, b, count, speed, rng, shape):
         f = (k + rng.uniform(0, .6)) / count
         p = (sa[0] + (sb[0] - sa[0]) * f, sa[1] + (sb[1] - sa[1]) * f)
         rel = (f"M0 0L{sb[0] - p[0]:.1f} {sb[1] - p[1]:.1f}M{sa[0] - p[0]:.1f} {sa[1] - p[1]:.1f}L0 0")
-        out.append(f'<g transform="translate({p[0]:.1f} {p[1]:.1f})"><animateMotion path="{rel}" dur="{dur:.1f}s" '
-                   f'calcMode="paced" repeatCount="indefinite"/>{shape(rng)}</g>')
+        out.append(tag(f'<g transform="translate({p[0]:.1f} {p[1]:.1f})"><animateMotion path="{rel}" dur="{dur:.1f}s" '
+                       f'calcMode="paced" repeatCount="indefinite"/>{shape(rng)}</g>', "vehicle"))
     return "".join(out)
 
 
@@ -166,6 +166,10 @@ GREENS = ("#6dbb5a", "#7fc763", "#5aa64f", "#8ccf6a")
 
 def tree(x, y, z=0.0, s=1.0, leaf="#6dbb5a", kind="round"):
     sx, sy = Q(x, y, z)
+    return tag(_tree_art(sx, sy, s, leaf, kind), "tree", x=sx, y=sy)
+
+
+def _tree_art(sx, sy, s, leaf, kind):
     out = f'<ellipse cx="{sx + 2.6 * s:.1f}" cy="{sy + .5:.1f}" rx="{5.6 * s:.1f}" ry="{2.2 * s:.1f}" fill="#1f2937" opacity=".13"/>'
     if kind == "pine":
         out += f'<rect x="{sx - .8 * s:.1f}" y="{sy - 4 * s:.1f}" width="{1.6 * s:.1f}" height="{4 * s:.1f}" fill="#7a5134"/>'
@@ -457,12 +461,12 @@ def loop_birds(rng, k, xs, ys, color="#475569"):
     out = ""
     for _ in range(k):
         cx, cy, rx, ry, dur = rng.uniform(*xs), rng.uniform(*ys), rng.uniform(30, 60), rng.uniform(8, 16), rng.uniform(14, 22)
-        out += (f'<g transform="translate({cx:.0f} {cy:.0f})">'
+        out += tag(f'<g transform="translate({cx:.0f} {cy:.0f})">'
                 f'<animateMotion path="M{-rx:.0f} 0A{rx:.0f} {ry:.0f} 0 1 1 {rx:.0f} 0A{rx:.0f} {ry:.0f} 0 1 1 {-rx:.0f} 0" '
                 f'dur="{dur:.0f}s" begin="-{rng.uniform(0, dur):.0f}s" repeatCount="indefinite"/>'
                 f'<path d="M-3.5 0Q-1.8 -2.4 0 0Q1.8 -2.4 3.5 0" fill="none" stroke="{color}" stroke-width="1">'
                 '<animate attributeName="d" values="M-3.5 0Q-1.8 -2.4 0 0Q1.8 -2.4 3.5 0;M-3.5 -1Q-1.8 1 0 0Q1.8 1 3.5 -1;M-3.5 0Q-1.8 -2.4 0 0Q1.8 -2.4 3.5 0" '
-                f'dur="{rng.uniform(.7, 1):.2f}s" repeatCount="indefinite"/></path></g>')
+                f'dur="{rng.uniform(.7, 1):.2f}s" repeatCount="indefinite"/></path></g>', "bird")
     return out
 
 

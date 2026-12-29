@@ -2,7 +2,7 @@
 import math
 import random
 
-from ...engine import card, clouds, overlay, OX, OY
+from ...engine import card, clouds, overlay, OX, OY, tag
 from .common import (
     block, bob, build_cells, circ, depth, interp, P, PAINT, paint_tile, particles, plant, poly,
     prop, season_month, set_hemisphere, setview, snow_p, SOIL_DEFS, STRATA_DEFS, VIEW)
@@ -166,7 +166,8 @@ def render(weeks, info, hemisphere="north", seed=14, gap=1.55, scale=0.78):
         body = (rock + dangles(isl, rng, winter) + "".join(land) + (trickle(fall) if fall else "") +
                 particles(isl, rng, density=.3) + month_flag(isl, MONTHS[month - 1], m))
         lift, begin = motion[m]
-        parts.append(f'<g transform="translate(0 {lift:.1f})">{bob(body, BOB_AMP, BOB_DUR, begin)}</g>')
+        parts.append(tag(f'<g transform="translate(0 {lift:.1f})">{bob(body, BOB_AMP, BOB_DUR, begin)}</g>', "islet",
+                         month=MONTHS[month - 1], begin=float(begin), lift=float(lift)))
         if m + 1 < len(islets):
             parts.append(bridge(isl, islets[m + 1], motion[m], motion[m + 1]))
     setview()

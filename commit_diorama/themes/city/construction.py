@@ -2,7 +2,7 @@
 import math
 import random
 
-from ...engine import card, clouds, faces, fit, overlay, shade
+from ...engine import card, clouds, faces, fit, overlay, shade, tag
 from .common import (
     ac_unit, board_clip, box, BRICK, CAR_COLORS, fq, GLASS, glaze, ground, house, lamps, line, lots,
     multi, paint, park, poly, Q, rise, road_traffic, ROOFS, rows_init, rq, scale, SHOPWALLS, tile,
@@ -124,7 +124,7 @@ def crane(x, y, mast, rng, dur=12.0):
             f'<animate attributeName="y" values="{vals(loads, 1)}" {an}/></rect>')
     out += (f'<line x1="{mx:.1f}" y1="{my:.1f}" x2="{tips[0][0]:.1f}" y2="{tips[0][1]:.1f}" stroke="#f4c430" stroke-width="2.2">'
             f'<animate attributeName="x2" values="{vals(tips, 0)}" {an}/><animate attributeName="y2" values="{vals(tips, 1)}" {an}/></line>')
-    return out
+    return tag(out, "crane", x=Q(x, y)[0], y=Q(x, y)[1])
 
 
 @fit
