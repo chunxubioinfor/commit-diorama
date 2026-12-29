@@ -104,7 +104,8 @@ LABEL_TINT = [(0.04, "#5b7fae"), (0.29, "#c56b98"), (0.50, "#4a9655"), (0.74, "#
 
 def month_flag(isl, text, m):
     """A pennant on a slim pole planted at the islet's back corner, gently waving."""
-    c = max((c for c in isl if c["j"] == 0), key=lambda c: c["i"])
+    back = min(c["j"] for c in isl)
+    c = max((c for c in isl if c["j"] == back), key=lambda c: c["i"])
     x, y = P(c["i"] + .5, .4, c["z"])
     col = interp(LABEL_TINT, math.fsum(c["t"] for c in isl) / len(isl), cyclic=True)
     top, w, h = y - 27, 25, 10.5
@@ -121,9 +122,13 @@ def render(weeks, info, hemisphere="north", seed=14, gap=1.55, scale=0.78):
     rng = random.Random(seed)
     setview(scale, OX - 6, OY + 4)
     cells = build_cells(weeks)
+    real = {}  # padding outside the calendar joins its week's nearest real day, never a month islet of its own
+    for c in cells:
+        if not c["pad"]:
+            real.setdefault(c["i"], []).append((c["j"], (c["day"].year, c["day"].month)))
     keys = []
     for c in cells:
-        key = (c["day"].year, c["day"].month)
+        key = min(real[c["i"]], key=lambda r: abs(r[0] - c["j"]))[1] if c["pad"] else (c["day"].year, c["day"].month)
         if key not in keys:
             keys.append(key)
         c["m"] = keys.index(key)

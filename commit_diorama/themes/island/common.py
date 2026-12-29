@@ -145,7 +145,8 @@ def build_cells(weeks, low=3, span=22):
             s = snow_p(t)
             snow = 2 if h < s - 0.12 else 1 if s > 0.04 and h < s + 0.12 else 0
             out.append({"i": i, "j": j, "c": c, "lv": level(c), "t": t, "day": day, "h": h, "h2": r.random(),
-                        "h3": r.random(), "u": r.random(), "snow": snow, "z": height(c, cmax, low, span)})
+                        "h3": r.random(), "u": r.random(), "snow": snow, "z": height(c, cmax, low, span),
+                        "pad": j not in days})
     return out
 
 

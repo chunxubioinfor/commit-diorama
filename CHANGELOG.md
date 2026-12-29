@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 — 2026-12-29
+
+- Fix: `archipelago` crashed when the current week ran into a new month (the padded future days formed an islet of their own). Padding now joins its week's month, so no fake islet appears.
+
 ## 1.0.3 — 2026-12-17
 
 - `engine.card()` and `engine.clouds()` take an optional width (and height), so the frame and clouds can be reused for cards of any size. Output for the ten themes is unchanged.

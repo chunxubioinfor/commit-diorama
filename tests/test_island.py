@@ -90,6 +90,16 @@ class Archipelago(unittest.TestCase):
         self.assertEqual(unclass(svg).count('stroke="#6b5b4b"'), len(islets))  # one month flag per islet
 
 
+    def test_padding_never_makes_its_own_month(self):
+        # calendar runs Thu 1 Jan 2026 .. Tue 29 Dec 2026: the first week is padded with December 2025,
+        # the last week with 30 Dec .. 2 Jan 2027. Neither may become an islet (or crash the flag).
+        weeks = make_weeks(lambda w, d: (w + d) % 3, n=53, start=datetime.date(2025, 12, 28))
+        weeks[0], weeks[-1] = weeks[0][4:], weeks[-1][:3]
+        svg = archipelago.render(weeks, summarize(weeks, []))
+        months = re.findall(r">([A-Z]{3})</text>", svg)
+        self.assertEqual(months, ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])
+
+
 class Farm(unittest.TestCase):
     def test_crop_calendar(self):
         busy = {"lv": 4, "h2": .9, "h3": .5, "snow": 0}
