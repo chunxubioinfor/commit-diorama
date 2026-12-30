@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 — 2026-12-30
+
+- Fix: early in a month, the newest `archipelago` islet's flag floated in the sky behind it (the pole was drawn on row 0 even when the islet starts later in the week). It now stands on the islet's back row.
+
 ## 1.0.4 — 2026-12-29
 
 - Fix: `archipelago` crashed when the current week ran into a new month (the padded future days formed an islet of their own). Padding now joins its week's month, so no fake islet appears.

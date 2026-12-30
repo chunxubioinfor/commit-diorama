@@ -106,7 +106,7 @@ def month_flag(isl, text, m):
     """A pennant on a slim pole planted at the islet's back corner, gently waving."""
     back = min(c["j"] for c in isl)
     c = max((c for c in isl if c["j"] == back), key=lambda c: c["i"])
-    x, y = P(c["i"] + .5, .4, c["z"])
+    x, y = P(c["i"] + .5, back + .4, c["z"])  # on the islet's back row, which isn't row 0 early in a month
     col = interp(LABEL_TINT, math.fsum(c["t"] for c in isl) / len(isl), cyclic=True)
     top, w, h = y - 27, 25, 10.5
     flat = f"M{x:.1f} {top:.1f}C{x + 7:.1f} {top - 1.4:.1f} {x + 14:.1f} {top + 1.4:.1f} {x + w:.1f} {top:.1f}L{x + w - 3:.1f} {top + h / 2:.1f}L{x + w:.1f} {top + h:.1f}C{x + 14:.1f} {top + h + 1.4:.1f} {x + 7:.1f} {top + h - 1.4:.1f} {x:.1f} {top + h:.1f}Z"

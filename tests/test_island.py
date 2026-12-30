@@ -99,6 +99,14 @@ class Archipelago(unittest.TestCase):
         months = re.findall(r">([A-Z]{3})</text>", svg)
         self.assertEqual(months, ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])
 
+    def test_flag_stands_on_its_islet_early_in_a_month(self):
+        # a calendar ending Thu 1 Jan leaves the JAN islet with rows 4-6 only; its flag must stand on row 4, not row 0
+        isl = [{"i": 10, "j": j, "z": 3.0, "t": 0.0} for j in (4, 5, 6)]
+        x, y = archipelago.P(10.5, 4.4, 3.0)
+        cx, cy = map(float, re.search(r'<ellipse cx="([\d.-]+)" cy="([\d.-]+)"', archipelago.month_flag(isl, "JAN", 0)).groups())
+        self.assertAlmostEqual(cx, x + 1, delta=0.11)
+        self.assertAlmostEqual(cy, y + .4, delta=0.11)
+
 
 class Farm(unittest.TestCase):
     def test_crop_calendar(self):
