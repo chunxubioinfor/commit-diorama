@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>commit-diorama: wrap-up</title>
+<style>:root{
+  --bg:#f6f5f1;--paper:#ffffff;--ink:#1d1d1b;--muted:#66655f;--line:#e4e2dc;--accent:#2f5d8a;--code:#f2f1ec;
+  /* one hue per section: summary, structure, reproduce & reuse, lessons, loose ends */
+  --c1:#2f6db5;--c1-bg:#eaf1fb;--c2:#11808a;--c2-bg:#e4f4f5;--c3:#2e8540;--c3-bg:#e8f5eb;
+  --c4:#b26a00;--c4-bg:#fdf2e1;--c5:#7a4bb5;--c5-bg:#f2ecfa;
+  --hero:linear-gradient(120deg,#eaf1fb 0%,#e4f4f5 50%,#f2ecfa 100%);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151514;--paper:#1e1e1c;--ink:#ecebe7;--muted:#a3a29c;--line:#34332f;--accent:#8fb4dc;--code:#2a2a27;
+  --c1:#8ab4f0;--c1-bg:#1a2433;--c2:#6fcfd6;--c2-bg:#152a2c;--c3:#7fd38f;--c3-bg:#18291c;
+  --c4:#f0b860;--c4-bg:#2f2513;--c5:#c3a2f0;--c5-bg:#261d33;
+  --hero:linear-gradient(120deg,#1a2433 0%,#152a2c 50%,#261d33 100%);
+}}
+:root[data-theme="dark"]{
+  --bg:#151514;--paper:#1e1e1c;--ink:#ecebe7;--muted:#a3a29c;--line:#34332f;--accent:#8fb4dc;--code:#2a2a27;
+  --c1:#8ab4f0;--c1-bg:#1a2433;--c2:#6fcfd6;--c2-bg:#152a2c;--c3:#7fd38f;--c3-bg:#18291c;
+  --c4:#f0b860;--c4-bg:#2f2513;--c5:#c3a2f0;--c5-bg:#261d33;
+  --hero:linear-gradient(120deg,#1a2433 0%,#152a2c 50%,#261d33 100%);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;position:relative;border-left:3px solid var(--c,var(--line))}
+pre code{background:none;padding:0}
+pre.tree{line-height:1.45}
+pre.tree b{color:var(--c2);font-weight:600}
+pre.tree .c{color:var(--muted);font-style:italic}
+.copy{position:absolute;top:8px;right:8px;font:12px/1 inherit;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--muted);cursor:pointer}
+.copy:hover{color:var(--ink)}
+
+.top{background:var(--hero);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:36px 16px 22px}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--c1);font-weight:700}
+.top h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:6px 0 8px}
+.meta{color:var(--muted);font-size:14px;margin:0}
+
+.layout{max-width:1180px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px}
+.toc{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.toc-h{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px;font-weight:600}
+.toc a{color:var(--ink);text-decoration:none;padding:5px 8px 5px 10px;border-radius:6px;border-left:3px solid var(--c,var(--line))}
+.toc a:hover,.toc a.on{background:var(--cbg,var(--paper))}
+
+/* section colours: the n-th section and the n-th TOC link share a hue */
+main section:nth-of-type(1),.toc a:nth-of-type(1){--c:var(--c1);--cbg:var(--c1-bg)}
+main section:nth-of-type(2),.toc a:nth-of-type(2){--c:var(--c2);--cbg:var(--c2-bg)}
+main section:nth-of-type(3),.toc a:nth-of-type(3){--c:var(--c3);--cbg:var(--c3-bg)}
+main section:nth-of-type(4),.toc a:nth-of-type(4){--c:var(--c4);--cbg:var(--c4-bg)}
+main section:nth-of-type(5),.toc a:nth-of-type(5){--c:var(--c5);--cbg:var(--c5-bg)}
+
+main section{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,var(--accent));border-radius:12px;padding:6px 24px 18px;margin-bottom:18px}
+main h2{font-size:22px;margin:16px 0 10px;color:var(--c,var(--ink))}
+main h3{font-size:17px;margin:22px 0 6px;padding-left:10px;border-left:3px solid var(--c,var(--line))}
+main strong{color:var(--c,var(--ink))}
+main p,main li{max-width:78ch}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto;border-radius:8px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--c,var(--muted));background:var(--cbg,var(--code));border-bottom:2px solid var(--c,var(--line))}
+tbody tr:hover td{background:var(--cbg,var(--code))}
+blockquote{margin:10px 0;padding:8px 16px;border-left:3px solid var(--c,var(--line));background:var(--cbg,var(--code));border-radius:0 8px 8px 0}
+footer{max-width:1180px;margin:0 auto;padding:8px 16px 40px;color:var(--muted);font-size:13px}
+footer p{margin:.3em 0}
+
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;flex-direction:row;flex-wrap:wrap}
+  .toc-h{width:100%}
+  main section{padding:4px 16px 14px}
+}
+@media print{
+  body{background:#fff}.toc,.copy{display:none}.layout{display:block}.top{background:none}
+  main section{break-inside:avoid-page;border:none;border-top:3px solid var(--c);padding:0}
+}
+</style></head>
+<body>
+<header class="top"><div class="top-in"><div class="kicker">Project wrap-up</div><h1>commit-diorama: wrap-up</h1>
+<p class="meta">2026-12-30 · <code>main</code>, tag <code>v1.1.0-final</code> · 2026-12-16 → 2026-12-30 · for the maintainer's future self and anyone who wants to add a theme</p>
+</div></header>
+<div class="layout"><aside class="toc"><div class="toc-h">Contents</div><a href="#1-summary">1. Summary</a><a href="#2-project-structure">2. Project structure</a><a href="#3-reproduce-and-reuse">3. Reproduce and reuse</a><a href="#4-lessons-learned">4. Lessons learned</a><a href="#5-loose-ends-and-open-ideas">5. Loose ends and open ideas</a></aside>
+<main>
+<section><h2 id="1-summary">1. Summary</h2>
+<p><strong>Question.</strong> Turn a GitHub contribution calendar into something people enjoy looking at: an animated isometric little world that grows from real activity and lives in a profile README.</p>
+<p><strong>Approach.</strong> A pure-Python (standard library only) renderer that maps each of the last 365 days to a lot on an isometric grid and draws the scene by hand into one SVG, animated with SVG's built-in SMIL animation so it plays inside a GitHub README. Shipped as a command-line tool and a GitHub Action that updates daily.</p>
+<p><strong>Main results.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Key number</th>
+<th>Produced by</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ten animated themes: five cities, five four-season islands</td>
+<td>200–900 KB per SVG, ≤ 1,500 animations</td>
+<td><code>python3 -m commit_diorama &lt;user&gt; --themes all</code></td>
+<td><code>dist/&lt;theme&gt;.svg</code></td>
+</tr>
+<tr>
+<td>GitHub Action, used by the author's profile</td>
+<td>runs daily with the default token</td>
+<td><code>uses: chunxubioinfor/commit-diorama@v1</code></td>
+<td><code>&lt;theme&gt;.svg</code> on a <code>diorama</code> branch</td>
+</tr>
+<tr>
+<td>Deterministic, tested output</td>
+<td>31 tests, sha256 snapshots, Python 3.9 and 3.13 in CI</td>
+<td><code>python3 -m unittest</code></td>
+<td><code>tests/snapshots.json</code></td>
+</tr>
+<tr>
+<td>Optional annotation mode for animation tools</td>
+<td>off by default; normal output byte-identical</td>
+<td><code>COMMIT_DIORAMA_ANNOTATE=1</code></td>
+<td><code>&lt;g data-kind="…"&gt;</code> groups</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status.</strong> Finished at v1.1.0 (public, MIT). Dark-mode night versions are mentioned in the README as roadmap, not started (§5).</p>
+</section><section><h2 id="2-project-structure">2. Project structure</h2>
+<pre class="tree"><code><b>commit-diorama/</b>
+├── <b>.github/workflows/</b>
+│   ├── ci.yml                 <span class="c"># unit tests in python:3.9 and python:3.13 images</span>
+│   └── action-smoke.yml       <span class="c"># runs the Action itself against a real calendar</span>
+├── <b>commit_diorama/</b>
+│   ├── __main__.py            <span class="c"># the CLI (themes, hemisphere, --data/--save-data for offline work)</span>
+│   ├── data.py                <span class="c"># GitHub GraphQL calendar + language summary</span>
+│   ├── engine.py              <span class="c"># shared drawing: colours, card frame, clouds, stats overlay, size budget, compaction, annotation tag()</span>
+│   └── <b>themes/</b>
+│       ├── __init__.py        <span class="c"># theme registry (id → render function)</span>
+│       ├── <b>city/</b>              <span class="c"># common.py + metropolis, venice, medieval, construction, tokyo</span>
+│       └── <b>island/</b>            <span class="c"># common.py (season model) + floating-island, farm, lowpoly, archipelago, voxel</span>
+├── <b>tests/</b>
+│   ├── <b>fixtures/</b>demo.json     <span class="c"># a saved calendar: every test runs offline</span>
+│   ├── snapshots.json         <span class="c"># sha256 of every theme rendered from demo.json</span>
+│   └── update_snapshots.py    <span class="c"># refresh after a deliberate art change</span>
+├── <b>docs/gallery/</b>              <span class="c"># README images (SVG + PNG per theme)</span>
+├── <b>examples/</b>commit-diorama.yml  <span class="c"># the workflow users copy into their profile repo</span>
+├── action.yml                 <span class="c"># composite Action: inputs themes, hemisphere, username, output-dir, token</span>
+├── CITATION.cff
+└── README.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE
+</code></pre>
+</section><section><h2 id="3-reproduce-and-reuse">3. Reproduce and reuse</h2>
+<h3 id="setup">Setup</h3>
+<pre><code class="language-bash">git clone https://github.com/chunxubioinfor/commit-diorama &amp;&amp; cd commit-diorama
+python3 -m unittest            # Python 3.9+, no install, no network
+</code></pre>
+<p><strong>Data.</strong> Live calendars come from GitHub's API (<code>GITHUB_TOKEN=$(gh auth token)</code>). <code>tests/fixtures/demo.json</code> is a saved calendar for offline work.</p>
+<h3 id="reproduce-the-key-results">Reproduce the key results</h3>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Command</th>
+<th>Output</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td><code>python3 -m unittest</code></td>
+<td><code>Ran 31 tests … OK</code></td>
+<td>~30 s</td>
+</tr>
+<tr>
+<td>All ten themes, offline</td>
+<td><code>python3 -m commit_diorama demo --data tests/fixtures/demo.json --out dist</code></td>
+<td>10 SVGs, ~3.4 MB in total</td>
+<td>~20 s</td>
+</tr>
+<tr>
+<td>Your own calendar</td>
+<td><code>GITHUB_TOKEN=$(gh auth token) python3 -m commit_diorama &lt;user&gt; --out dist</code></td>
+<td>10 SVGs</td>
+<td>~30 s</td>
+</tr>
+</tbody>
+</table>
+<p>The offline render is deterministic: the same data always gives byte-identical files on every Python version (that's what the snapshot test checks).</p>
+<h3 id="use-it-on-new-data-or-extend-it">Use it on new data or extend it</h3>
+<ul>
+<li><strong>Input.</strong> A GitHub username (live) or a saved data file (<code>--save-data me.json</code> once, then <code>--data me.json</code>): 53 weeks × 7 days of <code>(weekday, count, date)</code> plus a short language summary.</li>
+<li><strong>New theme.</strong> One file in <code>themes/city/</code> or <code>themes/island/</code> with <code>render(weeks, info, hemisphere="north")</code>, registered in <code>themes/__init__.py</code>; then refresh snapshots and add gallery images. House rules (honest data, stdlib only, SMIL not CSS, deterministic, budgets, no trademarks) are in <code>CONTRIBUTING.md</code>. Wrap buildings, trees and vehicles with <code>engine.tag()</code> so annotation mode covers them.</li>
+<li><strong>Settings tuned to typical calendars.</strong> The size budget (900 KB, 1,500 animations) is enforced by <code>engine.fit()</code>, which lowers detail only for very busy calendars. Activity levels map to building size per theme; very unusual calendars (one huge day, a two-week-old account) are covered by the edge-case tests.</li>
+<li><strong>What it assumes.</strong> The last 365 days, weeks starting on Sunday, as GitHub reports them. Island seasons follow the date; <code>hemisphere: south</code> flips them.</li>
+<li><strong>Release routine.</strong> Bump the version in <code>pyproject.toml</code>, <code>commit_diorama/__init__.py</code> and <code>CITATION.cff</code>; add a CHANGELOG entry; <code>python3 -m unittest</code>; push <code>main</code>; tag <code>vX.Y.Z</code>; move the <code>v1</code> tag (<code>git tag -fa v1 &amp;&amp; git push -f origin v1</code>) so Action users get it; <code>gh release create</code>.</li>
+</ul>
+<h3 id="known-pitfalls">Known pitfalls</h3>
+<ul>
+<li>Python 3.12 changed <code>sum()</code> for floats; island averages use <code>math.fsum</code> so output stays identical across versions. Use <code>math.fsum</code> in new season code too.</li>
+<li>GitHub caches README images by URL: when an image changes but keeps its name, the profile can keep showing the old one for a while. Renaming the file forces a refresh.</li>
+<li>Animations are tested in Chrome. Write <code>keySplines</code> numbers with a leading zero (<code>0.2</code>), which some browsers require.</li>
+<li>The gallery images in <code>docs/gallery/</code> were rendered once from a live calendar; there is no script for them. Re-render with the CLI and capture PNGs by screenshotting the SVG in a browser.</li>
+</ul>
+</section><section><h2 id="4-lessons-learned">4. Lessons learned</h2>
+<ul>
+<li><strong>Taste first, code second.</strong> Several early art directions (scientific, dark, flat) were rejected before the light, detailed, game-like isometric style landed. Showing five concrete variants per idea converged faster than describing them.</li>
+<li><strong>Snapshot tests made fearless releases possible.</strong> Every fix (1.0.1–1.0.5) and the 1.1.0 feature was proven not to change the art for anyone who didn't need the change.</li>
+<li><strong>Edge cases came from real calendars.</strong> Both archipelago bugs (a crash and a floating flag) appeared only when the current week crossed into a new month; each fix came with a test that failed before it.</li>
+<li><strong>Keep optional tooling behind a switch.</strong> Annotation mode was needed for the launch video; keeping it off by default meant it could ship without touching anyone's output.</li>
+</ul>
+</section><section><h2 id="5-loose-ends-and-open-ideas">5. Loose ends and open ideas</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Why it matters</th>
+<th>Where to start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Night versions for dark mode</td>
+<td>Promised as "on the roadmap" in the README</td>
+<td>a <code>palette</code> per theme in <code>engine.py</code> / each family's <code>common.py</code>; GitHub's <code>&lt;picture&gt;</code> with <code>prefers-color-scheme</code></td>
+</tr>
+<tr>
+<td>Browser check beyond Chrome</td>
+<td>Only Chrome was verified; issues welcome</td>
+<td>open the gallery SVGs in Safari and Firefox</td>
+</tr>
+<tr>
+<td>A gallery script</td>
+<td>Gallery images were made by hand</td>
+<td>a small script: CLI render → headless browser screenshot</td>
+</tr>
+<tr>
+<td>GitHub Marketplace listing</td>
+<td>Makes the Action easier to find; it's a manual step in the GitHub web UI</td>
+<td>the repo's Releases page → "Publish this Action to the GitHub Marketplace"</td>
+</tr>
+<tr>
+<td>Launch films and images</td>
+<td>Made in a separate local project (Remotion), not public</td>
+<td>final films are 4:5 LinkedIn cuts at 30 and 60 fps, plus six Rednote images; the lessons are in the promo-video skill (github.com/chunxubioinfor/promo-video)</td>
+</tr>
+</tbody>
+</table>
+</section></main></div>
+<footer><p><em>Wrap-up checks passed on 2026-12-30: plan vs. done, progress notes, git, README and docs, reproducibility, archive. Anything left open on purpose is listed in §5.</em></p><p>Generated from <code>WRAP-UP.md</code>; edit the markdown and re-render rather than editing this file.</p></footer>
+<script>// copy buttons on code blocks (handoff commands), and highlight the TOC entry in view
+document.querySelectorAll("pre").forEach(pre => {
+  const b = document.createElement("button");
+  b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+  b.onclick = () => {
+    const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); };
+    try { navigator.clipboard.writeText(pre.innerText.replace(/Copy(ed)?$/, "").trim()).then(done, () => {}); } catch (e) {}
+  };
+  pre.appendChild(b);
+});
+const links = [...document.querySelectorAll(".toc a")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const h = e.target.querySelector("h2");
+    links.forEach(a => a.classList.toggle("on", h && a.getAttribute("href") === "#" + h.id));
+  }), { rootMargin: "0px 0px -70% 0px" });
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+}
+</script>
+</body></html>

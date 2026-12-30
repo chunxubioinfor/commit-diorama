@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use commit-diorama in your work, please cite it as below."
+title: "commit-diorama: your GitHub contribution calendar as animated isometric dioramas"
+type: software
+authors:
+  - family-names: Han
+    given-names: Chunxu
+version: 1.1.0
+date-released: 2026-12-30
+license: MIT
+repository-code: "https://github.com/chunxubioinfor/commit-diorama"
+keywords:
+  - github
+  - contribution-graph
+  - svg
+  - isometric
+  - github-action
