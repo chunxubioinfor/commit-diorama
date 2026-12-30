@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-30
+
+- Optional annotation mode for animation and video tooling: with `COMMIT_DIORAMA_ANNOTATE=1`, buildings, trees, vehicles, landmarks, cranes, windmills, island cells, plants, particles, islets and clouds are wrapped in `<g data-kind="...">` groups with ground anchors, and file compaction is skipped so the groups survive. The detail level is still chosen on the normal output. Off by default: normal output is byte-identical to 1.0.5.
+
 ## 1.0.5 — 2026-12-30
 
 - Fix: early in a month, the newest `archipelago` islet's flag floated in the sky behind it (the pole was drawn on row 0 even when the islet starts later in the week). It now stands on the islet's back row.

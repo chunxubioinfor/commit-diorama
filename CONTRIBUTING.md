@@ -40,6 +40,10 @@ your change touched a theme you didn't mean to.
 - **Leave the stats corner clear**: nothing may fly or drift over the numbers in the top right.
 - **No trademarks** in theme names, code or SVG text. "Inspired by city-builder games" is fine; game titles are not.
 
+## Annotation mode
+
+`COMMIT_DIORAMA_ANNOTATE=1` wraps meaningful artwork in `<g data-kind="...">` groups so animation tools (such as the launch video) can move buildings one by one. In a new theme, wrap each building, tree or vehicle with `engine.tag(svg, kind, **anchors)`; it returns the SVG unchanged when the mode is off, so snapshots don't move.
+
 ## Pull requests
 
 Keep them focused, include a screenshot or the rendered SVG, and make sure `python3 -m unittest` passes.

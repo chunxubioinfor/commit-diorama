@@ -1,5 +1,7 @@
 import json
+import os
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 from commit_diorama import THEMES
@@ -41,6 +43,18 @@ class EdgeCases(unittest.TestCase):
                         ET.fromstring(svg)
                         self.assertLess(len(svg), BUDGET_BYTES)
                         self.assertLessEqual(svg.count("<animate"), BUDGET_ANIMATIONS)
+
+
+class Annotate(unittest.TestCase):
+    def test_annotate_groups_artwork_and_leaves_normal_output_alone(self):
+        weeks, info = demo()
+        with mock.patch.dict(os.environ, {"COMMIT_DIORAMA_ANNOTATE": "1"}):
+            for theme, render in THEMES.items():
+                with self.subTest(theme=theme):
+                    svg = render(weeks, info)
+                    ET.fromstring(svg)
+                    self.assertIn('data-kind="', svg)
+        self.assertEqual(hashes(), expected())
 
 
 class Hemisphere(unittest.TestCase):
