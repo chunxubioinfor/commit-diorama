@@ -3,6 +3,7 @@ import math
 import random
 
 from ...engine import card, clouds, faces, fit, overlay, shade, tag
+from ...night import look
 from .common import (
     AW, board_clip, box, D, extent, face_pts, hip_roof, landmarks, line, loop_birds, lots, M, multi,
     paint, pointed, poly, Q, rise, round_arch, rows_init, scale, segs, slim, streets, traffic, wx,
@@ -257,8 +258,13 @@ def rialto_week(active, n):
     return min(free or range(n), key=lambda i: abs(i - n // 2))
 
 
+# night: palazzo windows light up, reflections on the lagoon turn warm, the vaporetto's cabin is lit,
+# and the campanile's golden finial stays bright
+PANES = {**{s: "reflect" for s in STUCCO}, **{shade(s, -.2): "reflect" for s in STUCCO}, "#33424f": "shop"}
+
+
 @fit
-def render(weeks, info, hemisphere="north", seed=22, detail=0):
+def render(weeks, info, hemisphere="north", seed=22, detail=0, mode="day"):
     """Venetian palazzi rise out of a teal lagoon, taller on busier days; quiet days stay open water
     with gondolas, a vaporetto, mooring poles, a campanile, a domed basilica and a Rialto-like bridge."""
     rng = random.Random(seed)
@@ -316,4 +322,4 @@ def render(weeks, info, hemisphere="north", seed=22, detail=0):
                             '<stop offset="1" stop-color="#86a497"/></radialGradient>')
     body = (clouds(rng, 4, (30, 140)) + paint(grd + shimmer + f'<g clip-path="url(#board)">{rii}</g>', rows, between)
             + loop_birds(rng, 3, (140, 470), (40, 110)) + overlay(info, "#c0563b"))
-    return slim(card(body, ("#d4ebf2", "#fdf6ea"), defs))
+    return slim(card(body, ("#d4ebf2", "#fdf6ea"), defs, look=look(mode, panes={VGLASS: "front", **PANES}, neon=["#f2c94c"])))

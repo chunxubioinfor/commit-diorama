@@ -351,10 +351,19 @@ def compact(svg):
     return svg[:head] + (f"<defs>{defs}</defs>" if defs else "") + svg[head:]
 
 
-def card(body, bg, defs="", w=W, h=H):
-    return compact(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{FONT}">'
-            f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg[0]}"/>'
-            f'<stop offset="1" stop-color="{bg[1]}"/></linearGradient>'
-            f'<clipPath id="clip"><rect width="{w}" height="{h}" rx="18"/></clipPath>{defs}</defs>'
-            f'<g clip-path="url(#clip)"><rect width="{w}" height="{h}" fill="url(#bg)"/>{body}</g>'
-            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="#d0d7de" stroke-opacity=".7"/></svg>')
+def card(body, bg, defs="", w=W, h=H, look=None):
+    """look: a night look (commit_diorama.night.look) relights the finished day scene; None keeps the day."""
+    inner, idefs, sky, border = body, defs, bg, "#d0d7de"
+    if look:
+        from . import night
+        inner, idefs = night._sky(look) + night.relight(body, look), night.relight(defs, look) + night.DEFS
+        sky, border = look["sky"], night.BORDER
+    svg = compact(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{FONT}">'
+            f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky[0]}"/>'
+            f'<stop offset="1" stop-color="{sky[1]}"/></linearGradient>'
+            f'<clipPath id="clip"><rect width="{w}" height="{h}" rx="18"/></clipPath>{idefs}</defs>'
+            f'<g clip-path="url(#clip)"><rect width="{w}" height="{h}" fill="url(#bg)"/>{inner}</g>'
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="{border}" stroke-opacity=".7"/></svg>')
+    if look and len(svg) >= BUDGET_BYTES and not look.get("lean"):  # very busy calendars: plainer window colours
+        return card(body, bg, defs, w, h, {**look, "lean": True})
+    return svg

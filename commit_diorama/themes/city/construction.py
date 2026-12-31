@@ -3,6 +3,7 @@ import math
 import random
 
 from ...engine import card, clouds, faces, fit, overlay, shade, tag
+from ...night import look, window_panes
 from .common import (
     ac_unit, board_clip, box, BRICK, CAR_COLORS, fq, GLASS, glaze, ground, house, lamps, line, lots,
     multi, paint, park, poly, Q, rise, road_traffic, ROOFS, rows_init, rq, scale, SHOPWALLS, tile,
@@ -127,8 +128,13 @@ def crane(x, y, mast, rng, dur=12.0):
     return tag(out, "crane", x=Q(x, y)[0], y=Q(x, y)[1])
 
 
+# night: finished floors and shopfronts are lit, crane cabins glow, sites get floodlights and crane beacons
+PANES = {**window_panes(("#9fc4e6",), shops=("#4f6d8c",)), shade("#9fc4e6", .35): "front", shade("#9fc4e6", .15): "right",
+         "#bfe3f5": "cool"}
+
+
 @fit
-def render(weeks, info, hemisphere="north", seed=44, recent=6, detail=0):
+def render(weeks, info, hemisphere="north", seed=44, recent=6, detail=0, mode="day"):
     """Finished city goes up floor by floor; the last weeks are still being built, with cranes."""
     rng = random.Random(seed)
     n = len(weeks)
@@ -174,4 +180,4 @@ def render(weeks, info, hemisphere="north", seed=44, recent=6, detail=0):
     far, near = lamps(n, rng)
     between[3] = [far, f'<g clip-path="url(#board)">{avenue}</g>', near]
     body = clouds(rng, 4, (30, 150)) + paint("".join(grd) + f'<g clip-path="url(#board)">{side}</g>', rows, between) + overlay(info, "#e08a00")
-    return card(body, ("#dcecf8", "#fbfaf6"), board_clip(n))
+    return card(body, ("#dcecf8", "#fbfaf6"), board_clip(n), look=look(mode, panes=PANES))

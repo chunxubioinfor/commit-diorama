@@ -1,4 +1,5 @@
-"""Theme registry: id -> render(weeks, info, hemisphere="north") returning an SVG string."""
+"""Theme registry: id -> render(weeks, info, hemisphere="north") returning an SVG string.
+City themes also take mode="night" (see NIGHT_THEMES)."""
 from .city import construction, medieval, metropolis, tokyo, venice
 from .island import archipelago, farm, floating_island, lowpoly, voxel
 
@@ -14,3 +15,5 @@ THEMES = {
     "archipelago": archipelago.render,
     "voxel": voxel.render,
 }
+
+NIGHT_THEMES = ("metropolis", "venice", "medieval", "construction", "tokyo")  # render(..., mode="night")

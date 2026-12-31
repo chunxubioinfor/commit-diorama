@@ -57,6 +57,20 @@ class Annotate(unittest.TestCase):
         self.assertEqual(hashes(), expected())
 
 
+class Night(unittest.TestCase):
+    def test_night_looks_render_within_budget_and_leave_day_alone(self):
+        weeks, info = demo()
+        for theme in ("metropolis", "tokyo"):
+            day = THEMES[theme](weeks, info)
+            for mode in ("night",):
+                with self.subTest(theme=theme, mode=mode):
+                    svg = THEMES[theme](weeks, info, mode=mode)
+                    ET.fromstring(svg)
+                    self.assertNotEqual(svg, day)
+                    self.assertLess(len(svg), BUDGET_BYTES)
+                    self.assertLessEqual(svg.count("<animate"), BUDGET_ANIMATIONS)
+        self.assertEqual(hashes(), expected())
+
 class Hemisphere(unittest.TestCase):
     def test_south_changes_islands_only(self):
         weeks, info = demo()

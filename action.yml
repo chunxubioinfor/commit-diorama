@@ -15,6 +15,9 @@ inputs:
   hemisphere:
     description: "north or south: flips the island seasons so December is summer in the south."
     default: north
+  night:
+    description: "true also writes <theme>-night.svg, a night version for dark mode, for the five city themes (islands have none)."
+    default: "false"
   output-dir:
     description: Directory the SVGs are written to, one <theme>.svg per theme.
     default: commit-diorama
@@ -35,4 +38,8 @@ runs:
         CD_THEMES: ${{ inputs.themes }}
         CD_HEMISPHERE: ${{ inputs.hemisphere }}
         CD_OUT: ${{ inputs.output-dir }}
-      run: python3 -m commit_diorama "$CD_USER" --themes "$CD_THEMES" --hemisphere "$CD_HEMISPHERE" --out "$CD_OUT"
+        CD_NIGHT: ${{ inputs.night }}
+      run: |
+        night=()
+        if [ "$CD_NIGHT" = "true" ]; then night=(--night); fi
+        python3 -m commit_diorama "$CD_USER" --themes "$CD_THEMES" --hemisphere "$CD_HEMISPHERE" --out "$CD_OUT" "${night[@]}"

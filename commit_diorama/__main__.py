@@ -1,10 +1,10 @@
-"""Command line: python -m commit_diorama USER [--themes ...] [--hemisphere ...] [--out DIR]"""
+"""Command line: python -m commit_diorama USER [--themes ...] [--hemisphere ...] [--night] [--out DIR]"""
 import argparse
 import os
 import sys
 
 from . import __version__, data
-from .themes import THEMES
+from .themes import NIGHT_THEMES, THEMES
 
 
 def main(argv=None):
@@ -16,6 +16,9 @@ def main(argv=None):
                    help="comma-separated theme ids, or 'all' (default). Themes: " + ", ".join(THEMES))
     p.add_argument("--hemisphere", choices=("north", "south"), default="north",
                    help="which half of the year is summer in the island themes (default: north)")
+    p.add_argument("--night", action="store_true",
+                   help="also write <theme>-night.svg, a night version for dark mode, for the city themes ("
+                        + ", ".join(NIGHT_THEMES) + "); island themes have no night version and ignore this")
     p.add_argument("--out", default="dist", help="output directory (default: dist)")
     p.add_argument("--data", metavar="FILE", help="render from a saved data file instead of calling GitHub")
     p.add_argument("--save-data", metavar="FILE", help="also write the data to FILE, for offline renders later")
@@ -41,10 +44,12 @@ def main(argv=None):
 
     os.makedirs(a.out, exist_ok=True)
     for theme in themes:
-        path = os.path.join(a.out, f"{theme}.svg")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(THEMES[theme](weeks, info, a.hemisphere))
-        print("wrote", path)
+        for mode in ("day", "night") if a.night and theme in NIGHT_THEMES else ("day",):
+            path = os.path.join(a.out, f"{theme}.svg" if mode == "day" else f"{theme}-night.svg")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(THEMES[theme](weeks, info, a.hemisphere, mode=mode) if mode == "night" else
+                        THEMES[theme](weeks, info, a.hemisphere))
+            print("wrote", path)
     return 0
 
 

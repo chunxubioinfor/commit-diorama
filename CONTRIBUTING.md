@@ -40,6 +40,16 @@ your change touched a theme you didn't mean to.
 - **Leave the stats corner clear**: nothing may fly or drift over the numbers in the top right.
 - **No trademarks** in theme names, code or SVG text. "Inspired by city-builder games" is fine; game titles are not.
 
+## Night mode (city themes)
+
+City themes take `mode="night"` and pass `look=night.look(mode, panes=..., neon=..., soft=...)` to `card()`; `None` (the day) leaves the output untouched. The night relights the finished day drawing, so a new city theme only has to say which of its colours are lights:
+
+- `panes`: window glass colour → role. `front`/`right` panes are lit or dark per building and floor; `shop`, `paper`, `cool` and `crown` are always lit; `reflect` turns a translucent reflection on water warm. `night.window_panes(glasses, shops)` covers glass drawn with `glaze()`.
+- `neon`: sign colours that stay bright. `soft`: colours that should only dim a little (Tokyo's blossom).
+- Lamp heads, car shadows, beacons, lanterns, gondolas, crane tops and site nets are found by shape in `night.py`; reuse those shapes to get their lights for free.
+
+Check the theme with `python3 scripts/gallery.py` (day and night side by side) and keep the night file within the same budgets.
+
 ## Annotation mode
 
 `COMMIT_DIORAMA_ANNOTATE=1` wraps meaningful artwork in `<g data-kind="...">` groups so animation tools (such as the launch video) can move buildings one by one. In a new theme, wrap each building, tree or vehicle with `engine.tag(svg, kind, **anchors)`; it returns the SVG unchanged when the mode is off, so snapshots don't move.

@@ -2,6 +2,7 @@
 import random
 
 from ...engine import card, clouds, faces, overlay, shade, tag
+from ...night import look
 from .common import (
     AW, board_clip, box, D, extent, face_pts, gable_roof, ground, hip_roof, landmarks, line,
     loop_birds, lots, M, multi, paint, pointed, poly, Q, rise, round_arch, rows_init, scale, segs,
@@ -267,7 +268,13 @@ def windmill_lots(day_lots, n):
     return set(picks)
 
 
-def render(weeks, info, hemisphere="north", seed=33):
+# night: candlelit windows, firelit doorways, market arcades and gates; the church's tall windows and the
+# castle's openings glow (they only stand on the busiest days)
+PANES = {"#3e4c58": "front", "#6b4430": "shop", "#5a4a3c": "shop", "#4a3a2e": "shop", "#3f3a3a": "shop", "#4b5d74": "paper"}
+CANDLE = ("#ffb257", "#ff9d45", "#ffc978")
+
+
+def render(weeks, info, hemisphere="north", seed=33, mode="day"):
     """A storybook market town: half-timbered houses, market stalls, guild halls and churches by activity,
     a castle on the best day, patchwork fields, windmills and carts on cobbled lanes."""
     rng = random.Random(seed)
@@ -319,4 +326,4 @@ def render(weeks, info, hemisphere="north", seed=33):
                             '<rect x="2.8" y=".3" width="1.6" height="1.2" rx=".5" fill="#a89373"/><rect x=".2" y="2.2" width="1.8" height="1.3" rx=".5" fill="#c4b192"/></pattern>')
     body = (clouds(rng, 4, (30, 140)) + paint("".join(grd) + f'<g clip-path="url(#board)">{side}</g>', rows, between)
             + loop_birds(rng, 2, (160, 460), (40, 100), "#5b4636") + overlay(info, "#a4532f"))
-    return slim(card(body, ("#cfe6f5", "#fff5e1"), defs))
+    return slim(card(body, ("#cfe6f5", "#fff5e1"), defs, look=look(mode, panes=PANES, warm=CANDLE, share=(.5, .35))))

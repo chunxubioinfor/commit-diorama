@@ -2,6 +2,7 @@
 import random
 
 from ...engine import card, clouds, faces, overlay, shade, tag
+from ...night import look, window_panes
 from .common import (
     AW, board_clip, box, extent, fq, glaze, GREENS, ground, hip_roof, line, lots, M, multi, paint,
     park, poly, Q, rise, road_traffic, rows_init, rq, scale, SIGNS, tile, top_quad, windows)
@@ -112,7 +113,14 @@ def poles(n):
     return out
 
 
-def render(weeks, info, hemisphere="north", seed=55):
+# night: window glass, storefronts, shoji screens and vending-machine panels light up; signboards stay bright
+PANES = {**window_panes(("#a9cdea", "#8fb6d8", "#7ea6cc"), shops=("#6b5a49", "#4f6d8c")),
+         "#8a6a4f": "paper", shade("#8a6a4f", -0.15): "paper", "#bfe3f5": "cool"}
+NEON = [c for s in SIGNS for c in (s, shade(s, -.2))]
+BLOSSOM = ("#f6b3c8", "#f9c4d4", "#f29bb6", "#fbd3df")  # stays pink at night
+
+
+def render(weeks, info, hemisphere="north", seed=55, mode="day"):
     """Narrow lanes, wooden machiya, noren shops, mansion blocks and a pagoda on the busiest day; petals fall."""
     rng = random.Random(seed)
     n = len(weeks)
@@ -156,4 +164,4 @@ def render(weeks, info, hemisphere="north", seed=55):
                    'rotate="auto" repeatCount="indefinite"/></ellipse>')
     body = (clouds(rng, 3, (30, 140)) + paint("".join(grd) + f'<g clip-path="url(#board)">{side}</g>', rows, between) +
             tag(f'<g opacity=".85">{petals}</g>', "petals") + overlay(info, "#d6456b"))
-    return card(body, ("#fde8ef", "#fdf9f4"), board_clip(n))
+    return card(body, ("#fde8ef", "#fdf9f4"), board_clip(n), look=look(mode, panes=PANES, neon=NEON, soft=BLOSSOM))

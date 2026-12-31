@@ -14,15 +14,15 @@ Ten animated isometric themes · one GitHub Action · zero dependencies.
 ## Gallery
 
 Every lot is one day of your last year. The busier the day, the bigger the building or the taller the tree.
-Click any picture to open the animated version.
+Click any picture to open the animated version. The cities also have a [night version](#night-mode-for-dark-themes).
 
 ### Cities
 
 | | |
 |:-:|:-:|
-| [<img src="docs/gallery/metropolis.png" alt="metropolis theme">](docs/gallery/metropolis.svg)<br>**`metropolis`** · parks, houses, shops and towers by activity; roads with traffic | [<img src="docs/gallery/venice.png" alt="venice theme">](docs/gallery/venice.svg)<br>**`venice`** · palazzi rising from the lagoon; gondolas glide through your quiet days |
-| [<img src="docs/gallery/medieval.png" alt="medieval theme">](docs/gallery/medieval.svg)<br>**`medieval`** · half-timbered market town, churches, a castle on your best day; fields and windmills | [<img src="docs/gallery/tokyo.png" alt="tokyo theme">](docs/gallery/tokyo.svg)<br>**`tokyo`** · wooden houses, lantern shops and sign towers; a pagoda on your best day; cherry petals |
-| [<img src="docs/gallery/construction.png" alt="construction theme">](docs/gallery/construction.svg)<br>**`construction`** · floors go up one by one; your latest weeks are building sites with swinging cranes | |
+| [<img src="docs/gallery/metropolis.png" alt="metropolis theme">](docs/gallery/metropolis.svg)<br>**`metropolis`** · parks, houses, shops and towers by activity; roads with traffic · [at night](docs/gallery/metropolis-night.svg) | [<img src="docs/gallery/venice.png" alt="venice theme">](docs/gallery/venice.svg)<br>**`venice`** · palazzi rising from the lagoon; gondolas glide through your quiet days · [at night](docs/gallery/venice-night.svg) |
+| [<img src="docs/gallery/medieval.png" alt="medieval theme">](docs/gallery/medieval.svg)<br>**`medieval`** · half-timbered market town, churches, a castle on your best day; fields and windmills · [at night](docs/gallery/medieval-night.svg) | [<img src="docs/gallery/tokyo.png" alt="tokyo theme">](docs/gallery/tokyo.svg)<br>**`tokyo`** · wooden houses, lantern shops and sign towers; a pagoda on your best day; cherry petals · [at night](docs/gallery/tokyo-night.svg) |
+| [<img src="docs/gallery/construction.png" alt="construction theme">](docs/gallery/construction.svg)<br>**`construction`** · floors go up one by one; your latest weeks are building sites with swinging cranes · [at night](docs/gallery/construction-night.svg) | |
 
 ### Four-season islands
 
@@ -53,11 +53,29 @@ That's it. The default `GITHUB_TOKEN` is enough; no secrets to create.
 |---|---|---|
 | `themes` | `all` | Comma-separated theme ids, e.g. `floating-island,metropolis` |
 | `hemisphere` | `north` | `south` flips the island seasons, so December is summer |
+| `night` | `false` | `true` also writes `<theme>-night.svg` for the five city themes (see below) |
 | `username` | repo owner | Whose calendar to draw |
 | `output-dir` | `commit-diorama` | Where the SVGs are written (`<theme>.svg`) |
 | `token` | `github.token` | Token for the GitHub API |
 
 Want your private contributions counted? Turn on **Settings → Public profile → Include private contributions on my profile**.
+
+## Night mode for dark themes
+
+The five cities (`metropolis`, `venice`, `medieval`, `construction`, `tokyo`) also come as a night scene: lit windows, glowing shopfronts and signs, lanterns, a moon and stars. The islands stay day-only. Set `night: true` in the workflow (or pass `--night` locally) to get `<theme>-night.svg` next to each city, then let GitHub pick the right one for each reader's theme:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/<username>/<username>/diorama/metropolis-night.svg">
+  <img alt="My year as a city" src="https://raw.githubusercontent.com/<username>/<username>/diorama/metropolis.svg">
+</picture>
+```
+
+| | |
+|:-:|:-:|
+| [<img src="docs/gallery/metropolis-night.png" alt="metropolis at night">](docs/gallery/metropolis-night.svg)<br>**`metropolis`** | [<img src="docs/gallery/tokyo-night.png" alt="tokyo at night">](docs/gallery/tokyo-night.svg)<br>**`tokyo`** |
+
+Also at night: [`venice`](docs/gallery/venice-night.svg) · [`medieval`](docs/gallery/medieval-night.svg) · [`construction`](docs/gallery/construction-night.svg).
 
 ## Run it locally
 
@@ -83,8 +101,8 @@ Add `--save-data me.json` once and then `--data me.json` to iterate offline. `co
 
 ## Good to know
 
-- The cards are light-coloured and are designed to look good on both GitHub themes; night versions for dark mode are on the roadmap.
-- Each file is roughly 200–900 KB. Animations are tested in Chrome; if something looks off in another browser, please open an issue with a screenshot.
+- The day cards are light-coloured and look good on both GitHub themes; the cities also have night versions for dark mode (above).
+- Each file is roughly 200–900 KB. Animations are checked in Chrome, Safari and Firefox; if something looks off in your browser, please open an issue with a screenshot.
 - The calendar covers the last 365 days, like your profile.
 
 ## Contributing

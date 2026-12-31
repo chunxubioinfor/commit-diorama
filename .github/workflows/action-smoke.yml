@@ -13,9 +13,11 @@ jobs:
       - uses: ./
         with:
           themes: farm,tokyo
+          night: true
           output-dir: out
-      - name: SVGs were written
+      - name: SVGs were written (a night version for the city, none for the island)
         run: |
-          for t in farm tokyo; do
+          test ! -e out/farm-night.svg
+          for t in farm tokyo tokyo-night; do
             test -s "out/$t.svg" && head -c 120 "out/$t.svg" | grep -q "<svg" && echo "ok $t"
           done

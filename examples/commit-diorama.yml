@@ -17,6 +17,7 @@ jobs:
         with:
           themes: all            # or e.g. floating-island,metropolis
           hemisphere: north      # south flips the island seasons
+          night: false           # true also writes <theme>-night.svg for the city themes (dark mode)
 
       # publish the SVGs to their own branch so your main branch stays clean
       - uses: peaceiris/actions-gh-pages@v4

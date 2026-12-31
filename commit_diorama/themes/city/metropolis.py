@@ -2,6 +2,7 @@
 import random
 
 from ...engine import card, clouds, faces, overlay, shade
+from ...night import look, window_panes
 from .common import (
     ac_unit, board_clip, box, BRICK, fq, GLASS, glaze, GREENS, ground, house, lamps, line, lots,
     multi, paint, park, poly, Q, rise, road_traffic, ROOFS, rows_init, rq, scale, SHOPWALLS, SIGNS,
@@ -52,6 +53,11 @@ def midrise(x0, x1, y0, y1, wall, h, rng):
     if rng.random() < .7:
         out += ac_unit(x1 - .22, y1 - .2, h + .8)
     return out
+# window glass for the night look: glazed panes, tower floor bands, and storefronts that stay open
+PANES = {**window_panes(("#a9cdea", "#9fc4e6", "#9cc8e8"), shops=("#56789a", "#4f6d8c")),
+         **{shade(g, .4): "front" for g in GLASS}, **{shade(g, .2): "right" for g in GLASS},
+         **{c: "crown" for g in GLASS for c in faces(shade(g, .65), .2, .15)}}  # the lit ring under each tower roof
+NEON = [c for s in SIGNS for c in (shade(s, .3), s, shade(s, -.2))]  # rooftop shop signs
 AWNINGS = ["#e35d5b", "#2f9e72", "#3b7dd8", "#f0a43a", "#8e6bd6", "#ec4899"]
 
 
@@ -71,7 +77,7 @@ def zoned(kind, x, y, t, rng):
 
 # ---------- metropolis: zoned city ----------
 
-def render(weeks, info, hemisphere="north", seed=11):
+def render(weeks, info, hemisphere="north", seed=11, mode="day"):
     """Zoning: parks, houses, shops, mid-rises and towers by activity; traffic on the avenue."""
     rng = random.Random(seed)
     n = len(weeks)
@@ -91,4 +97,4 @@ def render(weeks, info, hemisphere="north", seed=11):
     between[3] = [far, f'<g clip-path="url(#board)">{avenue}</g>', near]
     body = (clouds(rng, 4, (30, 150)) + paint("".join(grd) + f'<g clip-path="url(#board)">{side}</g>', rows, between)
             + overlay(info, "#3f6fc4"))
-    return card(body, ("#d5eafb", "#f7fbff"), board_clip(n))
+    return card(body, ("#d5eafb", "#f7fbff"), board_clip(n), look=look(mode, panes=PANES, neon=NEON))

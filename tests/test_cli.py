@@ -28,6 +28,28 @@ class Cli(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(out)), ["farm.svg", "venice.svg"])
             self.assertIn("wrote", stdout)
 
+    def test_night_writes_city_night_files_only(self):
+        with tempfile.TemporaryDirectory() as out:
+            code, _, _ = run("someone", "--data", FIXTURE, "--themes", "tokyo,farm", "--night", "--out", out)
+            self.assertEqual(code, 0)
+            self.assertEqual(sorted(os.listdir(out)), ["farm.svg", "tokyo-night.svg", "tokyo.svg"])
+            with open(os.path.join(out, "tokyo.svg")) as day, open(os.path.join(out, "tokyo-night.svg")) as night:
+                self.assertNotEqual(day.read(), night.read())
+
+    def test_action_passes_night_only_when_true(self):
+        import re
+        import subprocess
+        action = open(os.path.join(os.path.dirname(__file__), "..", "action.yml")).read()
+        self.assertIn("CD_NIGHT: ${{ inputs.night }}", action)
+        script = re.search(r"run: \|\n((?:        .*\n?)+)", action).group(1).replace("        ", "", 1)
+        script = "\n".join(line[8:] for line in script.splitlines())
+        for value, expect in (("true", True), ("false", False), ("", False)):
+            env = {"CD_NIGHT": value, "CD_USER": "u", "CD_THEMES": "all", "CD_HEMISPHERE": "north", "CD_OUT": "o",
+                   "PATH": os.environ["PATH"]}
+            out = subprocess.run(["bash", "-c", "python3() { echo \"$@\"; }\n" + script], env=env,
+                                 capture_output=True, text=True, check=True).stdout
+            self.assertEqual("--night" in out, expect, value)
+
     def test_save_data_round_trips(self):
         with tempfile.TemporaryDirectory() as out:
             saved = os.path.join(out, "copy.json")
@@ -87,3 +109,25 @@ class Data(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Gallery(unittest.TestCase):
+    def test_gallery_writes_day_and_city_night_and_keeps_differing_day_files(self):
+        import runpy
+        gallery = runpy.run_path(os.path.join(os.path.dirname(__file__), "..", "scripts", "gallery.py"), run_name="gallery")
+        with tempfile.TemporaryDirectory() as out:
+            with contextlib.redirect_stdout(io.StringIO()):
+                gallery["main"]([FIXTURE, "--out", out, "--no-png"])
+            names = sorted(os.listdir(out))
+            self.assertEqual(len(names), 15)
+            self.assertIn("tokyo-night.svg", names)
+            self.assertNotIn("farm-night.svg", names)
+            with open(os.path.join(out, "farm.svg"), "w") as f:
+                f.write("<svg/>")  # stands in for an older gallery image
+            log = io.StringIO()
+            with contextlib.redirect_stdout(log):
+                gallery["main"]([FIXTURE, "--out", out, "--no-png"])
+            self.assertIn("farm: differs", log.getvalue())
+            self.assertIn("tokyo-night: unchanged", log.getvalue())
+            self.assertEqual(open(os.path.join(out, "farm.svg")).read(), "<svg/>")
+
