@@ -81,7 +81,7 @@ def overlay(info, accent):
     """Stats in the empty upper-right corner, languages in the lower-left one."""
     x = W - 36
     stats = (f'<text x="{x}" y="74" text-anchor="end" font-size="46" font-weight="700" letter-spacing="-1.5" fill="{accent}">{info["total"]:,}</text>'
-             f'<text x="{x}" y="98" text-anchor="end" font-size="13" fill="{SUB}">contributions in the last year</text>'
+             f'<text x="{x}" y="98" text-anchor="end" font-size="13" fill="{SUB}">{escape(info.get("label", "contributions in the last year"))}</text>'
              f'<text x="{x}" y="138" text-anchor="end" font-size="12" fill="{FAINT}">longest streak '
              f'<tspan font-size="17" font-weight="600" fill="{INK}">{info["streak"]} days</tspan></text>'
              f'<text x="{x}" y="164" text-anchor="end" font-size="12" fill="{FAINT}">best day · {info["best_date"]} '

@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import io
 import os
 import tempfile
@@ -49,6 +50,49 @@ class Cli(unittest.TestCase):
             out = subprocess.run(["bash", "-c", "python3() { echo \"$@\"; }\n" + script], env=env,
                                  capture_output=True, text=True, check=True).stdout
             self.assertEqual("--night" in out, expect, value)
+
+    def test_action_passes_year_only_when_set(self):
+        import re
+        import subprocess
+        action = open(os.path.join(os.path.dirname(__file__), "..", "action.yml")).read()
+        script = re.search(r"run: \|\n((?:        .*\n?)+)", action).group(1).replace("        ", "", 1)
+        script = "\n".join(line[8:] for line in script.splitlines())
+        for value, expect in (("2023", True), ("", False)):
+            env = {"CD_NIGHT": "false", "CD_USER": "u", "CD_THEMES": "all", "CD_HEMISPHERE": "north", "CD_OUT": "o",
+                   "CD_YEAR": value, "PATH": os.environ["PATH"]}
+            out = subprocess.run(["bash", "-c", "python3() { echo \"$@\"; }\n" + script], env=env,
+                                 capture_output=True, text=True, check=True).stdout
+            self.assertEqual("--year" in out, expect, value)
+            if expect:
+                self.assertIn("2023", out)
+
+    def test_year_draws_a_past_calendar_year(self):
+        from commit_diorama import data
+        seen = {}
+
+        def fake_api(path, token, query=None, variables=None):
+            if path != "/graphql":
+                return []
+            seen.update(variables)
+            return {"data": {"user": {"contributionsCollection": {"contributionCalendar": {"weeks": [
+                {"contributionDays": [{"date": "2023-01-02", "weekday": 1, "contributionCount": 3},
+                                      {"date": "2023-01-03", "weekday": 2, "contributionCount": 1}]}]}}}}}
+
+        with tempfile.TemporaryDirectory() as out:
+            with mock.patch.object(data, "api", side_effect=fake_api):
+                code, _, _ = run("someone", "--themes", "farm", "--out", out, "--year", "2023",
+                                 env={"GITHUB_TOKEN": "t"})
+            self.assertEqual(code, 0)
+            self.assertEqual(seen["from"], "2023-01-01T00:00:00Z")
+            self.assertEqual(seen["to"], "2023-12-31T23:59:59Z")
+            self.assertEqual(sorted(os.listdir(out)), ["farm-2023.svg"])
+            with open(os.path.join(out, "farm-2023.svg"), encoding="utf-8") as f:
+                self.assertIn("contributions in 2023", f.read())
+
+    def test_year_has_to_be_a_past_year(self):
+        code, _, err = run("x", "--data", FIXTURE, "--year", "3000")
+        self.assertEqual(code, 1)
+        self.assertIn("year must be between", err)
 
     def test_save_data_round_trips(self):
         with tempfile.TemporaryDirectory() as out:
@@ -105,6 +149,25 @@ class Data(unittest.TestCase):
                  [{"fork": True, "language": "Go"}]}
         with mock.patch.object(data, "api", side_effect=lambda path, token: pages[int(path.rsplit("=", 1)[1])]):
             self.assertEqual(data.fetch_languages("u", "t"), ["R", "Python"])
+
+    def test_a_year_is_asked_for_in_spans_github_accepts(self):
+        from commit_diorama import data
+        self.assertEqual(data.spans("2023-01-01T00:00:00Z", "2023-12-31T23:59:59Z"),
+                         [("2023-01-01T00:00:00Z", "2023-12-31T23:59:59Z")])
+        leap = data.spans("2024-01-01T00:00:00Z", "2024-12-31T23:59:59Z")
+        self.assertEqual(len(leap), 2)
+        for a, b in leap:
+            self.assertLessEqual(datetime.datetime.fromisoformat(b.replace("Z", "+00:00")) -
+                                 datetime.datetime.fromisoformat(a.replace("Z", "+00:00")), data.MAX_SPAN)
+
+    def test_days_are_grouped_into_weeks_starting_on_sunday(self):
+        from commit_diorama import data
+        days = {"2023-01-01": (0, 5, "2023-01-01"), "2023-01-02": (1, 2, "2023-01-02"),
+                "2023-01-08": (0, 1, "2023-01-08")}
+        weeks = data.weeks_from_days(days)
+        self.assertEqual([len(w) for w in weeks], [2, 1])
+        self.assertEqual(weeks[0][0][2], "2023-01-01")
+        self.assertEqual(weeks[1][0][2], "2023-01-08")
 
 
 if __name__ == "__main__":

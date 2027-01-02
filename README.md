@@ -54,6 +54,7 @@ That's it. The default `GITHUB_TOKEN` is enough; no secrets to create.
 | `themes` | `all` | Comma-separated theme ids, e.g. `floating-island,metropolis` |
 | `hemisphere` | `north` | `south` flips the island seasons, so December is summer |
 | `night` | `false` | `true` also writes `<theme>-night.svg` for the five city themes (see below) |
+| `year` | _(empty)_ | Draws one past calendar year (e.g. `2023`) instead of the last 365 days; the files are then named `<theme>-2023.svg` |
 | `username` | repo owner | Whose calendar to draw |
 | `output-dir` | `commit-diorama` | Where the SVGs are written (`<theme>.svg`) |
 | `token` | `github.token` | Token for the GitHub API |
@@ -90,6 +91,15 @@ open dist/tokyo.svg
 Or install the command: `pip install git+https://github.com/chunxubioinfor/commit-diorama`, then `commit-diorama <username>`.
 
 Add `--save-data me.json` once and then `--data me.json` to iterate offline. `commit-diorama --help` lists every flag.
+
+To draw a year other than the last 365 days, add `--year 2023`:
+
+```sh
+GITHUB_TOKEN=$(gh auth token) python3 -m commit_diorama <username> --year 2023 --out dist
+```
+
+The islands still follow the real seasons of that year, and the files are written as `<theme>-2023.svg`, so a
+past year sits next to the current one without overwriting it.
 
 ## How it works
 
