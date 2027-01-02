@@ -18,6 +18,9 @@ inputs:
   night:
     description: "true also writes <theme>-night.svg, a night version for dark mode, for the five city themes (islands have none)."
     default: "false"
+  year:
+    description: "Calendar year to draw, e.g. 2023. Empty draws the last 365 days; a year is written as <theme>-YYYY.svg."
+    default: ""
   output-dir:
     description: Directory the SVGs are written to, one <theme>.svg per theme.
     default: commit-diorama
@@ -39,7 +42,10 @@ runs:
         CD_HEMISPHERE: ${{ inputs.hemisphere }}
         CD_OUT: ${{ inputs.output-dir }}
         CD_NIGHT: ${{ inputs.night }}
+        CD_YEAR: ${{ inputs.year }}
       run: |
         night=()
         if [ "$CD_NIGHT" = "true" ]; then night=(--night); fi
-        python3 -m commit_diorama "$CD_USER" --themes "$CD_THEMES" --hemisphere "$CD_HEMISPHERE" --out "$CD_OUT" "${night[@]}"
+        year=()
+        if [ -n "$CD_YEAR" ]; then year=(--year "$CD_YEAR"); fi
+        python3 -m commit_diorama "$CD_USER" --themes "$CD_THEMES" --hemisphere "$CD_HEMISPHERE" --out "$CD_OUT" "${night[@]}" "${year[@]}"

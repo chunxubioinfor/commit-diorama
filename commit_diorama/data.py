@@ -26,17 +26,54 @@ def api(path, token, query=None, variables=None):
         raise DataError(f"cannot reach GitHub: {e.reason}") from e
 
 
-def fetch_weeks(user, token):
-    """[[(weekday, count, 'YYYY-MM-DD'), ...] per week], oldest week first."""
-    q = """query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{
+def fetch_weeks(user, token, since=None, until=None):
+    """[[(weekday, count, 'YYYY-MM-DD'), ...] per week], oldest week first.
+
+    without since/until this is the last 365 days, the way GitHub's own profile calendar works;
+    with them it is the given range, which may be any year the user was active.
+    """
+    q = """query($u:String!,$from:DateTime,$to:DateTime){user(login:$u){contributionsCollection(from:$from,to:$to){contributionCalendar{
            weeks{contributionDays{date weekday contributionCount}}}}}}"""
-    res = api("/graphql", token, q, {"u": user})
+    res = api("/graphql", token, q, {"u": user, "from": since, "to": until})
     node = (res.get("data") or {}).get("user")
     if node is None:
         errors = "; ".join(e.get("message", "") for e in res.get("errors") or [])
         raise DataError(errors or f"no GitHub user named {user!r}")
     cal = node["contributionsCollection"]["contributionCalendar"]
     return [[(d["weekday"], d["contributionCount"], d["date"]) for d in w["contributionDays"]] for w in cal["weeks"]]
+
+
+MAX_SPAN = datetime.timedelta(days=365)  # the longest span GitHub's contribution collection accepts
+
+
+def spans(since, until):
+    """Split a range into spans of at most a year, the longest GitHub's collection accepts."""
+    start = datetime.datetime.fromisoformat(since.replace("Z", "+00:00"))
+    end = datetime.datetime.fromisoformat(until.replace("Z", "+00:00"))
+    if end - start <= MAX_SPAN:
+        return [(since, until)]
+    cut = (start + (end - start) / 2).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return spans(since, cut) + spans(cut, until)
+
+
+def weeks_from_days(days):
+    """Days back into calendar weeks (Sunday first), oldest week first."""
+    weeks = {}
+    for date in sorted(days):
+        d = datetime.date.fromisoformat(date)
+        weeks.setdefault(d - datetime.timedelta(days=(d.weekday() + 1) % 7), []).append(days[date])
+    return [weeks[start] for start in sorted(weeks)]
+
+
+def fetch_year(user, token, year):
+    """The weeks of one calendar year, asked for in spans GitHub accepts and stitched back together."""
+    since, until = f"{year}-01-01T00:00:00Z", f"{year}-12-31T23:59:59Z"
+    days = {}
+    for a, b in spans(since, until):
+        for week in fetch_weeks(user, token, a, b):
+            for weekday, count, date in week:
+                days[date] = (weekday, count, date)
+    return weeks_from_days(days)
 
 
 NOT_LANGUAGES = {"Jupyter Notebook"}  # GitHub reports notebooks as a language; they're a file format
@@ -75,8 +112,9 @@ def leveler(values):
     return lambda v: 0 if v <= 0 else 1 + sum(v > c for c in cuts)
 
 
-def fetch(user, token):
-    weeks = fetch_weeks(user, token)
+def fetch(user, token, year=None):
+    """Weeks and stats for the user: the last 365 days, or one calendar year."""
+    weeks = fetch_weeks(user, token) if year is None else fetch_year(user, token, year)
     return weeks, summarize(weeks, fetch_languages(user, token))
 
 
